@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>METALLICA VAULT v2 | REX-ECLIPSE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0505 100%);
+            font-family: 'Courier New', 'Fira Code', monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ff3300;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(20, 5, 5, 0.95);
+            backdrop-filter: blur(12px);
+            border: 2px solid #ff3300aa;
+            border-radius: 28px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 60px rgba(255, 51, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px #ff3300;
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #ff3300aa;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ff330040;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #ff8888;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn.active {
+            color: #ff3300;
+            border-bottom: 2px solid #ff3300;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .password-box {
+            background: #0a0000;
+            border: 1px solid #ff330060;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        input, .upload-password-input {
+            width: 100%;
+            background: #1a0505;
+            border: 1px solid #ff330070;
+            padding: 12px 16px;
+            color: #ff3300;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        input:focus {
+            border-color: #ff3300;
+            box-shadow: 0 0 10px #ff330040;
+        }
+
+        button {
+            width: 100%;
+            background: #ff330020;
+            border: 1px solid #ff3300;
+            color: #ff3300;
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #ff3300;
+            color: #000;
+            box-shadow: 0 0 15px #ff3300;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .vault-content img {
+            max-width: 100%;
+            border-radius: 16px;
+            border: 3px solid #ff3300;
+            margin-top: 15px;
+        }
+
+        .export-area {
+            background: #0a0000;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .warning {
+            font-size: 0.6rem;
+            color: #ff8888aa;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.6rem;
+            opacity: 0.4;
+        }
+
+        .image-preview {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 100px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>⎯ METALLICA VAULT v2 ⎯</h1>
+    <div class="sub">[ DOUBLE PASSWORD SECURITY ]</div>
+    
+    <!-- TAB NAVIGATION -->
+    <div class="tab">
+        <button class="tab-btn active" data-tab="view">🔓 VIEW VAULT</button>
+        <button class="tab-btn" data-tab="upload">📤 UPLOAD IMAGE</button>
+        <button class="tab-btn" data-tab="backup">💾 BACKUP</button>
+    </div>
+    
+    <!-- TAB VIEW -->
+    <div id="viewTab" class="tab-content active">
+        <div class="password-box">
+            <div class="label">⚡ PASSWORD VIEWER ⚡</div>
+            <input type="password" id="viewPassword" placeholder="Masukkan password untuk lihat gambar..." autocomplete="off">
+            <button id="unlockBtn">🔓 UNLOCK VAULT 🔓</button>
+            <div id="viewMessage" class="message"></div>
+        </div>
+        <div id="viewContent" style="text-align: center;"></div>
+    </div>
+    
+    <!-- TAB UPLOAD (PAKAI PASSWORD KHUSUS) -->
+    <div id="uploadTab" class="tab-content">
+        <div class="password-box">
+            <div class="label">👑 OWNER ONLY - UPLOAD PASSWORD 👑</div>
+            <input type="password" id="uploadPassword" placeholder="Password upload (khusus lu)" autocomplete="off">
+            <input type="file" id="imageUploader" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp">
+            <button id="uploadBtn">📤 UPLOAD GAMBAR</button>
+            <div id="uploadMessage" class="message"></div>
+            <div id="uploadPreview" class="image-preview"></div>
+        </div>
+    </div>
+    
+    <!-- TAB BACKUP (biar gak ilang) -->
+    <div id="backupTab" class="tab-content">
+        <div class="export-area">
+            <div class="label">💾 EXPORT / IMPORT GAMBAR</div>
+            <button id="exportBtn">📥 EXPORT GAMBAR (DOWNLOAD JSON)</button>
+            <input type="file" id="importFile" accept=".json" style="margin-top: 10px;">
+            <button id="importBtn" style="margin-top: 5px;">📤 IMPORT GAMBAR DARI FILE</button>
+            <div id="backupMessage" class="message"></div>
+            <div class="warning">⚠️ Backup gambar biar gak ilang kalo lu ganti HP / hapus cache!</div>
+        </div>
+    </div>
+    
+    <footer>✧ REX-ECLIPSE | METALLICA 0002982 ✧</footer>
+</div>
+
+<script>
+    // ============================================================
+    // 🔥 GANTI INI PUNYA LU 🔥
+    // ============================================================
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/XXX/XXX"; // GANTI TUAN!
+    const VIEW_PASSWORD = "METALLICA 0002982";  // Password buat liat gambar
+    const UPLOAD_PASSWORD = "HANIFSUKANAURA";    // Password buat upload (GANTI SUKA-SUKA LU!)
+    // ============================================================
+    
+    let storedImageData = localStorage.getItem("metallica_vault_image_v2");
+    
+    // Discord notif
+    async function sendToDiscord(userIP, action, detail = "", success = true) {
+        if (DISCORD_WEBHOOK_URL === "https://discord.com/api/webhooks/XXX/XXX") return;
+        const waktu = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+        let title, description, color;
+        
+        if (action === "view") {
+            title = success ? "✅ VIEWER UNLOCK BERHASIL" : "❌ VIEWER PASSWORD SALAH";
+            description = `**IP:** ${userIP}\n**Password dicoba:** ${detail}\n**Waktu:** ${waktu}`;
+            color = success ? 0x00ff00 : 0xff0000;
+        } else if (action === "upload") {
+            title = success ? "📸 UPLOAD GAMBAR BERHASIL" : "❌ UPLOAD PASSWORD SALAH";
+            description = `**IP:** ${userIP}\n**Status:** ${success ? "Gambar berhasil diupload!" : "Percobaan upload gagal"}\n**Waktu:** ${waktu}`;
+            color = success ? 0xffaa00 : 0xff0000;
+        } else if (action === "visit") {
+            title = "🌐 VAULT DIKUNJUNGI";
+            description = `**IP:** ${userIP}\n**Waktu:** ${waktu}`;
+            color = 0x888888;
+        }
+        
+        try {
+            await fetch(DISCORD_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: "METALLICA VAULT",
+                    embeds: [{ title, description, color, footer: { text: "© Rex Eclipse" }, timestamp: new Date().toISOString() }]
+                })
+            });
+        } catch(e) {}
+    }
+    
+    async function fetchUserIP() {
+        try {
+            const res = await fetch('https://api.ipify.org?format=json');
+            const data = await res.json();
+            return data.ip;
+        } catch(e) { return "unknown-ip"; }
+    }
+    
+    // Tampilkan gambar di view tab
+    function displayImage() {
+        const viewDiv = document.getElementById("viewContent");
+        if (storedImageData) {
+            viewDiv.innerHTML = `<img src="${storedImageData}" alt="Secret Image"><div class="warning" style="margin-top: 10px;">🎸 METALLICA 0002982 | FOR YOUR EYES ONLY 🎸</div>`;
+        } else {
+            viewDiv.innerHTML = `<div class="warning">⚠️ Belum ada gambar yang diupload. Owner harus upload dulu! ⚠️</div>`;
+        }
+    }
+    
+    // Unlock view
+    async function unlockView() {
+        const password = document.getElementById("viewPassword").value;
+        const userIP = await fetchUserIP();
+        
+        if (password === VIEW_PASSWORD) {
+            await sendToDiscord(userIP, "view", password, true);
+            document.getElementById("viewMessage").innerHTML = "✅ AKSES DIBERIKAN! ✅";
+            document.getElementById("viewMessage").style.color = "#00ffcc";
+            displayImage();
+        } else {
+            await sendToDiscord(userIP, "view", password, false);
+            document.getElementById("viewMessage").innerHTML = "❌ PASSWORD SALAH! AKSES DITOLAK! ❌";
+            document.getElementById("viewMessage").style.color = "#ff3300";
+            document.getElementById("viewContent").innerHTML = "";
+        }
+    }
+    
+    // Upload gambar (harus pake password upload)
+    async function uploadImage() {
+        const password = document.getElementById("uploadPassword").value;
+        const fileInput = document.getElementById("imageUploader");
+        const file = fileInput.files[0];
+        const userIP = await fetchUserIP();
+        
+        if (password !== UPLOAD_PASSWORD) {
+            await sendToDiscord(userIP, "upload", "", false);
+            document.getElementById("uploadMessage").innerHTML = "❌ PASSWORD UPLOAD SALAH! ❌";
+            document.getElementById("uploadMessage").style.color = "#ff3300";
+            return;
+        }
+        
+        if (!file || !file.type.startsWith("image/")) {
+            document.getElementById("uploadMessage").innerHTML = "⚠️ Pilih file gambar dulu! ⚠️";
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = async function(evt) {
+            const imageData = evt.target.result;
+            localStorage.setItem("metallica_vault_image_v2", imageData);
+            storedImageData = imageData;
+            await sendToDiscord(userIP, "upload", "", true);
+            document.getElementById("uploadMessage").innerHTML = "✅ GAMBAR BERHASIL DIUPLOAD! Sekarang orang bisa lihat pake password viewer ✅";
+            document.getElementById("uploadMessage").style.color = "#00ffcc";
+            
+            // Preview
+            const previewDiv = document.getElementById("uploadPreview");
+            previewDiv.innerHTML = `<img src="${imageData}" style="max-width: 150px; border-radius: 8px;"><div class="warning">Gambar tersimpan!</div>`;
+            
+            // Reset view tab kalo ada yang lagi buka
+            document.getElementById("viewContent").innerHTML = "";
+            document.getElementById("viewMessage").innerHTML = "";
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    // Export gambar ke file JSON
+    function exportImage() {
+        if (!storedImageData) {
+            document.getElementById("backupMessage").innerHTML = "⚠️ Belum ada gambar yang disimpan! ⚠️";
+            return;
+        }
+        const data = { image: storedImageData, timestamp: Date.now() };
+        const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `metallica_vault_backup_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("backupMessage").innerHTML = "✅ Backup berhasil didownload! ✅";
+    }
+    
+    // Import gambar dari file JSON
+    function importImage(file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            try {
+                const data = JSON.parse(evt.target.result);
+                if (data.image && data.image.startsWith("data:image")) {
+                    localStorage.setItem("metallica_vault_image_v2", data.image);
+                    storedImageData = data.image;
+                    document.getElementById("backupMessage").innerHTML = "✅ Import berhasil! Gambar sudah dipulihkan ✅";
+                    document.getElementById("backupMessage").style.color = "#00ffcc";
+                    document.getElementById("viewContent").innerHTML = "";
+                } else {
+                    throw new Error("Format salah");
+                }
+            } catch(e) {
+                document.getElementById("backupMessage").innerHTML = "❌ File backup rusak / tidak valid! ❌";
+            }
+        };
+        reader.readAsText(file);
+    }
+    
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const tabId = btn.getAttribute("data-tab");
+            document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            if (tabId === "view") document.getElementById("viewTab").classList.add("active");
+            if (tabId === "upload") document.getElementById("uploadTab").classList.add("active");
+            if (tabId === "backup") document.getElementById("backupTab").classList.add("active");
+        });
+    });
+    
+    // Event listeners
+    document.getElementById("unlockBtn").addEventListener("click", unlockView);
+    document.getElementById("uploadBtn").addEventListener("click", uploadImage);
+    document.getElementById("exportBtn").addEventListener("click", exportImage);
+    document.getElementById("importBtn").addEventListener("click", () => {
+        const fileInput = document.getElementById("importFile");
+        if (fileInput.files.length > 0) importImage(fileInput.files[0]);
+        else document.getElementById("backupMessage").innerHTML = "⚠️ Pilih file backup dulu! ⚠️";
+    });
+    
+    document.getElementById("viewPassword").addEventListener("keypress", (e) => { if(e.key === "Enter") unlockView(); });
+    document.getElementById("uploadPassword").addEventListener("keypress", (e) => { if(e.key === "Enter") uploadImage(); });
+    
+    // Register visit
+    (async () => {
+        const ip = await fetchUserIP();
+        await sendToDiscord(ip, "visit", "");
+        if (storedImageData) {
+            // Preview di upload tab
+            document.getElementById("uploadPreview").innerHTML = `<img src="${storedImageData}" style="max-width: 150px; border-radius: 8px;"><div class="warning">Gambar saat ini tersimpan</div>`;
+        }
+    })();
+</script>
+</body>
+</html>
